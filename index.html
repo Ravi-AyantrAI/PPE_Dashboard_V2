@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PPE-NET</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--mute:#6b7280;--line:#e3e6ea;--ok:#15803d;--okbg:#e7f6ec;
+--warn:#b45309;--warnbg:#fdf3e1;--bad:#b91c1c;--badbg:#fdecec;--acc:#2563eb;--grey:#9ca3af}
+@media (prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b2029;--ink:#e6e8eb;--mute:#9aa3af;--line:#2c333f;
+--ok:#4ade80;--okbg:#16301f;--warn:#fbbf24;--warnbg:#33290f;--bad:#f87171;--badbg:#3a1a1a;--acc:#60a5fa;--grey:#6b7280}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0}h2{font-size:15px;margin:20px 0 8px}main{padding:0 16px 24px;max-width:1400px;margin:auto}
+.pill{padding:2px 10px;border-radius:999px;font-weight:600;font-size:12px}.ok{background:var(--okbg);color:var(--ok)}
+.warn{background:var(--warnbg);color:var(--warn)}.bad{background:var(--badbg);color:var(--bad)}.mute{color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tile .v{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}.tile .k{color:var(--mute);font-size:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.card.alert{border:2px solid var(--bad)}.card.stale{opacity:.55}
+.card .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.card .id{font-weight:650;font-size:15px}.grid{display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+.grid .k{color:var(--mute)}.sec{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:8px 0 2px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}.bar>i{display:block;height:100%;background:var(--ok)}
+.strip{display:grid;grid-template-columns:repeat(60,1fr);gap:1px;height:12px;margin:3px 0}.strip i{display:block;border-radius:1px}
+.strip .y{background:var(--ok)}.strip .n{background:var(--bad)}.strip .u{background:var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button,select{font:inherit;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}button.danger{color:var(--bad)}button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{font-weight:600;color:var(--mute);font-size:12px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}.wrap{overflow-x:auto}td .strip{width:180px}
+#topo{background:var(--card);border:1px solid var(--line);border-radius:10px;width:100%;display:block}
+#topo text{fill:var(--ink);font-size:11px}#topo .lbl{fill:var(--mute);font-size:10px}#topo .wt{fill:#fff;font-weight:600;font-size:11px}
+#topo .up{stroke:var(--mute);stroke-width:2}#topo .ch{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 3}#topo .cut{stroke:var(--bad);stroke-width:2;stroke-dasharray:6 4}
+.log{background:var(--card);border:1px solid var(--line);border-radius:10px;max-height:260px;overflow:auto}
+.log div{padding:5px 10px;border-bottom:1px solid var(--line)}.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input{font:inherit;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#remote{width:100%}#remote input{width:9em}
+@media (max-width:600px){header{padding:10px 12px}h1{font-size:16px}main{padding:0 10px 20px}
+.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile .v{font-size:18px}.cards{grid-template-columns:minmax(0,1fr)}
+button,select,input{font-size:16px;min-height:40px}th,td{padding:5px 6px}}
+</style></head><body>
+<header><h1>PPE-NET Thread network</h1><span id="link" class="pill warn">connecting…</span>
+<span id="net" class="mute"></span><span style="flex:1"></span>
+<div id="remote" class="ctl" hidden><label class="mute" for="hub">Hub</label><input id="hub" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ppe-xxxxxx">
+<label class="mute" for="key">Key</label><input id="key" type="password" autocomplete="off" placeholder="for the buttons">
+<button data-act="connect">Connect</button><span id="rnote" class="mute"></span></div>
+<div class="ctl"><label class="mute" for="rate">Report period (ms)</label>
+<select id="rate"><option>200</option><option>500</option><option selected>1000</option><option>2000</option><option>5000</option><option>10000</option></select>
+<button data-act="rate">Apply to all</button><button class="danger" data-act="clear">Clear statistics</button></div></header>
+<main>
+<div class="tiles" id="tiles"></div>
+<h2>Hop test (router to router)</h2>
+<div class="panel"><span class="mute">Cuts the link leader ↔ router B, so B's traffic goes through router A.</span>
+<label>Router A (near the leader) <select id="ra"></select></label>
+<label>Router B (far) <select id="rb"></select></label>
+<label><input type="checkbox" id="force"> PPE nodes only via B</label>
+<button class="pri" data-act="chainOn">Start</button><button data-act="chainOff">Stop</button>
+<span id="chainSt" class="mute"></span></div>
+<h2>Topology <span class="mute" style="font-weight:400">· line labels = RSSI of that link (dBm)</span></h2><svg id="topo" height="260"></svg>
+<h2>Workers (PPE nodes)</h2><p id="nonodes" class="mute">No PPE nodes yet.</p><div class="cards" id="cards"></div>
+<h2>Routers</h2><div class="wrap"><table id="rt"></table></div>
+<h2>Link detail (PPE nodes)</h2><div class="wrap"><table id="nt"></table></div>
+<h2>Events</h2><div class="log" id="log"></div>
+<p class="mute" id="foot">Simulated helmet, shoe and body data, relayed by the Thread leader.</p>
+</main>
+<script>
+const ACT=['resting','standing','walking','working'],POST=['upright','bent','LYING'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S=null,lastOk=0,inFlight=false,timer=null;
+/* only touch the DOM when something changed: no flicker, buttons stay clickable */
+function setH(el,h){if(el._h!==h){el._h=h;el.innerHTML=h;}}
+function setC(el,c){if(el.getAttribute('class')!==c)el.setAttribute('class',c);}
+function setT(el,t){if(el.textContent!==t)el.textContent=t;}
+/* Served by the hub (http://192.168.4.1): polls /api/state. Opened anywhere else
+ * (https, e.g. GitHub Pages, or ?hub=...): remote mode through the public MQTT relay. */
+const QS=new URLSearchParams(location.search);
+const REMOTE=location.protocol!=='http:'||QS.has('hub');
+const BROKER='wss://broker.hivemq.com:8884/mqtt';
+let mc=null,relay='loading…',hubStatus='',noteT=null;
+function store(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k);}catch(e){}}
+function load(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
+function note(t){setT($('rnote'),t);clearTimeout(noteT);noteT=setTimeout(()=>setT($('rnote'),''),6000);}
+const hubId=()=>$('hub').value.trim().toLowerCase().replace(/[^a-z0-9-]/g,'');
+const topic=t=>'ppe-net/'+hubId()+'/'+t;
+function connectRelay(){
+ const id=hubId();if(!id){relay='enter the hub id (shown on the hub\'s serial monitor)';render();return;}
+ store('ppe.hub',id);
+ if(mc){mc.end(true);mc=null;}
+ S=null;lastOk=0;hubStatus='';relay='connecting to the relay…';render();
+ mc=mqtt.connect(BROKER,{clientId:'ppe-page-'+Math.random().toString(16).slice(2,10),clean:true,reconnectPeriod:3000,connectTimeout:8000});
+ mc.on('connect',()=>{relay='ok';mc.subscribe([topic('state'),topic('status')]);render();});
+ mc.on('reconnect',()=>{relay='reconnecting to the relay…';render();});
+ mc.on('offline',()=>{relay='relay offline (no internet on this phone?)';render();});
+ mc.on('error',e=>{relay='relay error: '+e.message;render();});
+ mc.on('message',(t,buf,pk)=>{
+  if(t.endsWith('/status')){hubStatus=buf.toString();render();return;}
+  try{const s=JSON.parse(buf.toString());S=s;
+   /* a retained copy is only "live" if its hub time is recent */
+   if(!pk.retain||(s.ts&&Math.abs(Date.now()-s.ts)<10000))lastOk=Date.now();
+   render();}catch(e){}});}
+function remoteState(){
+ if(relay!=='ok')return relay;
+ if(hubStatus==='offline')return 'hub '+hubId()+' is offline'+(S?' (showing its last data)':'');
+ return S?'no fresh data from hub '+hubId()+' - waiting':'waiting for data from hub '+hubId()+'…';}
+/* remote commands are signed: HMAC-SHA256(key, nonce|command); the hub checks it */
+async function remoteCmd(c){
+ const key=$('key').value;
+ if(!mc||relay!=='ok'||!S||!S.nonce){note('Not connected to the hub yet.');return;}
+ if(!S.cmdKey){note('Buttons are off on this hub (CMD_KEY is empty in the sketch).');return;}
+ if(!key){note('Enter the command key first.');$('key').focus();return;}
+ if(!window.crypto||!crypto.subtle){note('Signed commands need an https page.');return;}
+ const enc=new TextEncoder(),msg=S.nonce+'|'+c;
+ const k=await crypto.subtle.importKey('raw',enc.encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const sig=[...new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(msg)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+ mc.publish(topic('cmd'),msg+'|'+sig);store('ppe.key',key);
+ note('Sent '+c+' (a wrong key is ignored by the hub)');}
+function cmd(c){if(REMOTE){remoteCmd(c);return;}
+ fetch('/api/cmd?c='+encodeURIComponent(c),{cache:'no-store'}).then(()=>setTimeout(pollNow,300)).catch(()=>{});}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.c){cmd(b.dataset.c);return;}
+ const a=b.dataset.act;
+ if(a=='connect')connectRelay();
+ else if(a=='rate')cmd('RATE,'+$('rate').value);
+ else if(a=='clear'){if(confirm('Clear statistics on the leader, every node and this page?'))cmd('CLEAR');}
+ else if(a=='chainOn'){const ra=$('ra').value,rb=$('rb').value;if(!ra||!rb||ra==rb){alert('Pick two different routers.');return;}
+  cmd('CHAIN,'+ra+','+rb+','+($('force').checked?1:0));}
+ else if(a=='chainOff')cmd('CHAIN,OFF');});
+/* one request at a time, each with a 4 s timeout: a stalled request can never stop the updates */
+async function poll(){
+ if(inFlight)return;inFlight=true;clearTimeout(timer);
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),4000);
+ try{const r=await fetch('/api/state?t='+Date.now(),{cache:'no-store',signal:ac.signal});
+  if(!r.ok)throw new Error('HTTP '+r.status);S=await r.json();lastOk=Date.now();}catch(e){}
+ clearTimeout(to);inFlight=false;
+ try{render();}catch(e){console.error(e);}
+ timer=setTimeout(poll,1000);}
+function pollNow(){if(!inFlight){clearTimeout(timer);poll();}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollNow();});
+window.addEventListener('focus',pollNow);
+const rid=rloc=>parseInt(rloc,16)>>10;
+const isRouterRloc=rloc=>(parseInt(rloc,16)&0x1ff)==0;
+function parseL(l){if(!l)return null;const f=l.split(',');return{up:+f[1],id:f[2],role:f[3],rloc:f[4],part:f[5],rep:+f[6],ch:f[7],net:f[8],
+ stale:+f[9]||10,lr:f[10]=='1',chain:f[11]=='1',ra:f[12],rb:f[13],force:f[14]=='1',txp:f[15]};}
+function parseR(l){const f=l.split(',');return{id:f[1],rloc:f[2],role:f[3],ch:+f[4],nb:+f[5],rt:+f[6],cost:+f[7],next:+f[8],
+ part:f[9]=='1',rx:+f[10],lost:+f[11],age:+f[12],txp:+f[13],upNext:f[14],upCost:+f[15],upRssi:+f[16]};}
+function parseP(l){const f=l.split(',');return{id:f[1],rloc:f[2],parent:f[3],rssi:+f[4],cost:+f[5],rx:+f[6],lost:+f[7],rtt:+f[8],
+ miss:+f[9],att:+f[10],age:+f[11],events:+f[12],hw:+f[13],imp:+f[14],acc:+f[15],press:+f[16],htemp:+f[17],cap:+f[18],
+ sw:+f[19],steps:+f[20],heel:+f[21],toe:+f[22],hr:+f[23],spo2:+f[24],skin:+f[25],post:+f[26],act:+f[27],bat:+f[28],ev:+f[29],
+ last:+f[30],rep:+f[31],hist:f[32]||'0',span:+f[33]||0,role:+f[34]||0,kids:+f[35]||0,upNext:f[36]||'fffe',upRssi:+f[37]||0,relay:f[34]=='3'};}
+function pdr(rx,lost){const t=rx+lost;return t?(100*rx/t):null;}
+function recentEvent(id){for(const e of S.E){const f=e.x.split(',');if(f[1]==id&&e.age<60000&&['SOS','FALL','HEAD_IMPACT'].includes(f[2]))return f[2];}return null;}
+/* continuity: the last 60 reports, oldest left, newest right */
+function hist60(p){let h;try{h=BigInt('0x'+p.hist);}catch(e){h=0n;}let cells='',ok=0,valid=0;
+ for(let i=59;i>=0;i--){if(i>=p.span){cells+='<i class="u"></i>';continue;}valid++;
+  if((h>>BigInt(i))&1n){ok++;cells+='<i class="y"></i>';}else cells+='<i class="n"></i>';}
+ return{html:`<div class="strip" title="last 60 reports: green received, red missing">${cells}</div>`,pct:valid?100*ok/valid:null};}
+/* uplink tree: leader 'L', routers 'R<id>' and relaying PPE nodes 'N<id>' (each one's
+ * next hop towards the leader). nodePar: a node's parent, or a relay's next hop. */
+function graph(L,R,P){
+ const lid=rid(L.rloc),key={},par={},lvl={L:0},name={L:'leader'},relays=P.filter(p=>p.relay);
+ R.forEach(r=>{if(isRouterRloc(r.rloc))key[rid(r.rloc)]='R'+r.id;name['R'+r.id]='router '+r.id;});
+ relays.forEach(p=>{key[rid(p.rloc)]='N'+p.id;name['N'+p.id]='relay node '+p.id;});
+ const keyOf=rloc=>{if(!rloc||rloc=='fffe')return null;const k=rid(rloc);return k==lid?'L':(key[k]||null);};
+ R.forEach(r=>{par['R'+r.id]=keyOf(r.upNext)||'L';});
+ relays.forEach(p=>{par['N'+p.id]=keyOf(p.upNext)||'L';});
+ const level=(k,d)=>{if(k in lvl)return lvl[k];if(d>8||!par[k])return 1;return lvl[k]=level(par[k],d+1)+1;};
+ R.forEach(r=>level('R'+r.id,0));relays.forEach(p=>level('N'+p.id,0));
+ const path=k=>{const a=[];for(let i=0;k&&i<10;i++){a.push(name[k]||k);if(k=='L')break;k=par[k];}return a.join(' → ');};
+ const nodePar={};P.forEach(p=>nodePar[p.id]=p.relay?par['N'+p.id]:keyOf(p.parent));
+ return{par,lvl,name,nodePar,path,hops:p=>{const k=nodePar[p.id];return k?lvl[k]+1:null;}};}
+function render(){
+ const hubUp=lastOk&&Date.now()-lastOk<5000;
+ if(!S){setC($('link'),'pill warn');setT($('link'),REMOTE?remoteState():'connecting to the hub…');return;}
+ const L=parseL(S.L),P=S.P.map(parseP).sort((a,b)=>a.id.localeCompare(b.id)),R=S.R.map(parseR).sort((a,b)=>a.id.localeCompare(b.id));
+ const STALE=L?L.stale:10,live=hubUp&&S.linkAge>=0&&S.linkAge<4000;
+ setC($('link'),'pill '+(live?'ok':'bad'));
+ setT($('link'),!hubUp?(REMOTE?remoteState():'hub not answering - retrying'):live?'leader link OK':(S.linkAge<0?'no data from the leader yet':'NO DATA from the leader for '+Math.round(S.linkAge/1000)+' s'));
+ setT($('net'),L?`${L.net} · channel ${L.ch} · leader ${L.id} is ${L.role} · TX ${L.txp} dBm`+(L.rep?` · report ${L.rep} ms`:'')+(L.lr?' · long range':''):'');
+ setT($('foot'),`Simulated helmet, shoe and body data, relayed by the Thread leader`+(REMOTE?` and hub ${hubId()} via the public relay ${BROKER.split('/')[2]}`:'')+`. UART lines: ${S.lines} ok, ${S.bad} damaged (dropped).`);
+ const G=L?graph(L,R,P):null;
+ /* tiles */
+ const online=P.filter(p=>p.age<STALE).length,rx=P.reduce((a,p)=>a+p.rx,0),lost=P.reduce((a,p)=>a+p.lost,0),pd=pdr(rx,lost);
+ const rtts=P.filter(p=>p.rtt>0&&p.age<STALE).map(p=>p.rtt).sort((a,b)=>a-b),alerts=P.filter(p=>recentEvent(p.id)||p.post==2).length;
+ const hopsMax=G?Math.max(0,...P.map(p=>G.hops(p)||0)):0;
+ const tiles=[['Leader',L?L.role:'-',L&&L.role=='leader'?'':'warn'],['Routers',R.length,''],['PPE nodes online',online+' / '+P.length,''],
+  ['Delivery (PDR)',pd==null?'-':pd.toFixed(1)+' %',pd!=null&&pd<95?'warn':''],['Round trip (median)',rtts.length?rtts[rtts.length>>1]+' ms':'-',''],
+  ['Most radio hops',hopsMax||'-',''],['Relaying nodes',P.filter(p=>p.relay&&p.age<STALE).length,P.some(p=>p.relay&&p.age<STALE)?'warn':''],
+  ['Alerts (60 s)',alerts,alerts?'bad':'']];
+ setH($('tiles'),tiles.map(t=>`<div class="tile"><div class="k">${t[0]}</div><div class="v ${t[2]}">${esc(t[1])}</div></div>`).join(''));
+ /* hop test panel: refill the router lists only when the set of routers changes */
+ const rset=R.map(r=>r.id).join(',');
+ ['ra','rb'].forEach((s,i)=>{const el=$(s);if(el._set===rset)return;const keep=el.value;el._set=rset;
+  el.innerHTML=R.map(r=>`<option value="${esc(r.id)}">${esc(r.id)}</option>`).join('');
+  el.value=R.some(r=>r.id==keep)?keep:(R[i]?R[i].id:(R[0]?R[0].id:''));});
+ setT($('chainSt'),L&&L.chain?`ON: leader ↔ ${L.ra} ↔ ${L.rb}`+(L.force?', nodes only via '+L.rb:'')+' (re-routing can take up to 2 min)':'off');
+ setC($('chainSt'),L&&L.chain?'pill warn':'mute');
+ drawTopo(L,R,P,G,STALE);
+ renderCards(P,G,STALE);
+ /* routers */
+ setH($('rt'),'<tr><th>Router</th><th>RLOC16</th><th>Role</th><th>Path to leader</th><th>Uplink RSSI</th><th>Radio hops</th><th>Children</th><th>Neighbours</th><th>Partition</th><th>Status rx / lost</th><th>TX power</th><th>Last seen</th></tr>'+
+  R.map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.rloc)}</td><td>${esc(r.role)}</td><td>${G?esc(G.path('R'+r.id)):'-'}</td>
+  <td class="n">${r.upRssi?r.upRssi+' dBm':'-'}</td><td class="n">${G?G.lvl['R'+r.id]:'-'}</td><td class="n">${r.ch}</td><td class="n">${r.nb}</td>
+  <td>${r.part?'same':'<span class="bad pill">OTHER</span>'}</td><td class="n">${r.rx} / ${r.lost}</td>
+  <td class="n">${r.txp} dBm</td><td class="${r.age>STALE?'bad':''}">${r.age} s</td></tr>`).join(''));
+ /* nodes */
+ setH($('nt'),'<tr><th>Node</th><th>Path to leader</th><th>Radio hops</th><th>RSSI avg / last</th><th>Received</th><th>Lost</th><th>PDR</th><th>Last 60 reports</th><th>Round trip</th><th>ACKs missed</th><th>Attaches</th><th>Last seen</th></tr>'+
+  P.map(p=>{const d=pdr(p.rx,p.lost),h=hist60(p),k=G&&G.nodePar[p.id];
+  return `<tr><td>${esc(p.id)}</td><td>${p.relay?`<span class="pill warn">relay · ${p.kids} child${p.kids==1?'':'ren'}</span> `:''}${k?'node → '+esc(G.path(k)):'<span class="bad">no parent</span>'}</td><td class="n">${G&&G.hops(p)||'-'}</td>
+  <td class="n">${p.rssi} / ${p.last} dBm</td><td class="n">${p.rx}</td><td class="n">${p.lost}</td><td class="n">${d==null?'-':d.toFixed(1)+' %'}</td>
+  <td>${h.html}</td><td class="n">${p.rtt} ms</td><td class="n">${p.miss}</td><td class="n">${p.att}</td><td class="${p.age>STALE?'bad':''}">${p.age} s</td></tr>`}).join(''));
+ setH($('log'),S.E.map(e=>{const f=e.x.split(',');const bad=['SOS','FALL','HEAD_IMPACT'].includes(f[2]);
+  return `<div><span class="mute">${ago(e.age)}</span> &nbsp; node <b>${esc(f[1])}</b>: <span class="${bad?'pill bad':''}">${esc(f[2])}</span> <span class="mute">(seq ${esc(f[3])})</span></div>`}).join('')||'<div class="mute">No events yet.</div>');
+}
+/* rounded to 10 s so the event log does not change every second */
+function ago(ms){const s=Math.floor(ms/10000)*10;return s<10?'just now':s<60?s+' s ago':Math.floor(s/60)+' min ago';}
+const cardEls={};
+function renderCards(P,G,STALE){
+ const box=$('cards'),ids=P.map(p=>p.id);
+ $('nonodes').style.display=ids.length?'none':'';
+ for(const id in cardEls)if(!ids.includes(id)){cardEls[id].remove();delete cardEls[id];}
+ P.forEach((p,i)=>{let el=cardEls[p.id];
+  if(!el){el=document.createElement('div');const id=esc(p.id);
+   el.innerHTML=`<div class="top"><span class="id">Worker ${id}</span><span></span></div><div></div>
+   <div class="btns"><button data-c="IDENT,${id},10">Identify</button><button class="danger" data-c="EVENT,${id},sos">SOS</button>
+   <button class="danger" data-c="EVENT,${id},fall">Fall</button><button class="danger" data-c="EVENT,${id},impact">Impact</button></div>`;
+   el._st=el.children[0].children[1];el._body=el.children[1];cardEls[p.id]=el;}
+  if(box.children[i]!==el)box.insertBefore(el,box.children[i]||null);
+  const ev=recentEvent(p.id),lying=p.post==2,stale=p.age>STALE,h=hist60(p),k=G&&G.nodePar[p.id],hops=G&&G.hops(p);
+  setC(el,'card'+(ev||lying?' alert':'')+(stale?' stale':''));
+  setH(el._st,ev?`<span class="pill bad">${ev}</span>`:lying?'<span class="pill bad">LYING</span>':`<span class="pill ok">${ACT[p.act]||'?'}</span>`);
+  setH(el._body,`<div class="sec">Helmet</div><div class="grid"><span class="k">Worn</span><span>${p.hw?'yes':'<b class="bad">NO</b>'}</span>
+  <span class="k">Impacts / peak</span><span>${p.imp} / ${(p.acc/1000).toFixed(2)} g</span>
+  <span class="k">Pressure / temp</span><span>${p.press} Pa / ${(p.htemp/100).toFixed(1)} °C</span>
+  <span class="k">Head proximity</span><span>${(p.cap/1000).toFixed(2)} pF</span></div>
+  <div class="sec">Shoe</div><div class="grid"><span class="k">Steps</span><span>${p.steps}</span><span class="k">Heel / toe</span><span>${p.heel} / ${p.toe} kPa</span></div>
+  <div class="sec">Body</div><div class="grid"><span class="k">Heart rate / SpO₂</span><span>${p.hr} bpm / ${p.spo2} %</span>
+  <span class="k">Skin temp</span><span>${(p.skin/100).toFixed(1)} °C</span><span class="k">Posture</span><span>${lying?'<b class="bad">LYING</b>':POST[p.post]||'?'}</span>
+  <span class="k">Battery</span><span>${p.bat} %<div class="bar"><i style="width:${p.bat}%;background:${p.bat<20?'var(--bad)':'var(--ok)'}"></i></div></span></div>
+  <div class="sec">Link · ${p.relay?`<b class="warn">relaying for ${p.kids} node${p.kids==1?'':'s'}</b> · `:''}${k?'node → '+esc(G.path(k)):'no parent'}</div>
+  <div class="mute">RSSI ${p.rssi} dBm (last ${p.last}) · ${hops?hops+' radio hop'+(hops>1?'s':''):'-'} · RTT ${p.rtt} ms · every ${p.rep} ms · ${stale?'<b class="bad">stale '+p.age+' s</b>':'seen '+p.age+' s ago'}</div>
+  ${h.html}<div class="mute">last 60 reports: ${h.pct==null?'-':h.pct.toFixed(0)+' % received'}</div>`);});
+}
+function drawTopo(L,R,P,G,STALE){
+ const svg=$('topo');if(!L||!G){setH(svg,'');return;}
+ const W=Math.max(320,svg.clientWidth||900),dy=80;
+ /* routers and relaying nodes are boxes, one row per level; the other nodes are circles */
+ const relays=P.filter(p=>p.relay),boxK=[...R.map(r=>'R'+r.id),...relays.map(p=>'N'+p.id)];
+ const levels={};boxK.forEach(k=>{const l=G.lvl[k]||1;(levels[l]=levels[l]||[]).push(k);});
+ const maxL=Math.max(0,...Object.keys(levels).map(Number));
+ const pos={L:{x:W/2,y:30}};
+ Object.keys(levels).forEach(l=>{const a=levels[l];a.forEach((k,i)=>pos[k]={x:Math.round(W*(i+1)/(a.length+1)),y:30+l*dy});});
+ const ny=30+(maxL+1)*dy,H=ny+50;let s='',lab='';
+ const line=(a,b,c,t)=>{s+=`<line class="${c}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`;
+  if(t)lab+=`<text class="lbl" x="${Math.round((a.x+b.x)/2)+4}" y="${Math.round((a.y+b.y)/2)-3}">${esc(t)}</text>`;};
+ if(L.chain){const b=pos['R'+L.rb];if(b){line(pos.L,b,'cut','');lab+=`<text class="lbl" x="${Math.round((pos.L.x+b.x)/2)}" y="${Math.round((pos.L.y+b.y)/2)+14}" style="fill:var(--bad)">cut (hop test)</text>`;}}
+ R.forEach(r=>{const k='R'+r.id,p=pos[G.par[k]]||pos.L;line(p,pos[k],'up',r.upRssi?r.upRssi+'':'');});
+ relays.forEach(n=>{const k='N'+n.id,p=pos[G.par[k]]||pos.L;line(p,pos[k],'up',n.upRssi?n.upRssi+'':'');});
+ const kids={};P.forEach(p=>{if(p.relay)return;const k=G.nodePar[p.id]||'?';(kids[k]=kids[k]||[]).push(p);});
+ let nodesSvg='';
+ Object.keys(kids).forEach(k=>{const g=pos[k],list=kids[k];
+  list.forEach((p,i)=>{const x=Math.round((g?g.x:W-40)+(i-(list.length-1)/2)*60),y=ny;
+   if(g)line(g,{x,y},'ch',p.rssi+'');
+   const bad=recentEvent(p.id)||p.post==2,stale=p.age>STALE;
+   nodesSvg+=`<circle cx="${x}" cy="${y}" r="14" fill="${bad?'#dc2626':stale?'#9ca3af':'#16a34a'}"/><text x="${x}" y="${y+28}" text-anchor="middle">${esc(p.id)}</text>`;});});
+ let boxes=`<rect x="${pos.L.x-50}" y="${pos.L.y-13}" width="100" height="26" rx="6" fill="#2563eb"/><text class="wt" x="${pos.L.x}" y="${pos.L.y+4}" text-anchor="middle">Leader ${esc(L.id)}</text>`;
+ R.forEach(r=>{const q=pos['R'+r.id];boxes+=`<rect x="${q.x-50}" y="${q.y-13}" width="100" height="26" rx="6" fill="${r.age>STALE?'#9ca3af':'#0f766e'}"/><text class="wt" x="${q.x}" y="${q.y+4}" text-anchor="middle">Router ${esc(r.id)}</text>`;});
+ relays.forEach(n=>{const q=pos['N'+n.id],bad=recentEvent(n.id)||n.post==2;boxes+=`<rect x="${q.x-50}" y="${q.y-13}" width="100" height="26" rx="13" fill="${bad?'#dc2626':n.age>STALE?'#9ca3af':'#b45309'}"/><text class="wt" x="${q.x}" y="${q.y+4}" text-anchor="middle">Relay ${esc(n.id)}</text>`;});
+ if(svg.getAttribute('height')!=String(H))svg.setAttribute('height',H);
+ const vb=`0 0 ${W} ${H}`;if(svg.getAttribute('viewBox')!==vb)svg.setAttribute('viewBox',vb);
+ setH(svg,s+lab+boxes+nodesSvg);
+}
+if(REMOTE){$('remote').hidden=false;$('hub').value=QS.get('hub')||load('ppe.hub');$('key').value=load('ppe.key');
+ const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js';
+ sc.integrity='sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W';sc.crossOrigin='anonymous';
+ sc.onload=connectRelay;sc.onerror=()=>{relay='could not load the MQTT library (no internet?)';render();};
+ document.head.appendChild(sc);setInterval(render,1000);render();
+}else poll();
+window.addEventListener('resize',()=>S&&render());
+</script></body></html>
